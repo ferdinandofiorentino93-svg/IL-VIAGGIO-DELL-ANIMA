@@ -36,6 +36,7 @@ Questa repository contiene l'infrastruttura iniziale dell'applicazione. La proge
 - [Tutorial](docs/TUTORIAL.md)
 - [Configurazione](docs/CONFIGURAZIONE.md)
 - [Progettazione funzionale](docs/PROGETTAZIONE-FUNZIONALE.md)
+- [Specifiche editor e libreria media](docs/EDITOR-E-LIBRERIA-MEDIA.md)
 
 ## Stato del progetto
 - [x] Repository inizializzata
