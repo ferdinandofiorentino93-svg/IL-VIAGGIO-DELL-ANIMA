@@ -16,7 +16,6 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
   const isAdmin = appMetadata?.role === "admin"
     && (!allowlist.length || allowlist.includes(email.toLowerCase()));
 
-  // Il layout lascia libero il percorso di login; ogni pagina interna verifica i permessi.
   if (!isAdmin) return <>{children}</>;
 
   return (
@@ -27,6 +26,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
           <Link href="/admin">Pannello</Link>{" · "}
           <Link href="/admin/articoli">Articoli</Link>{" · "}
           <Link href="/admin/articoli/nuovo">Nuovo articolo</Link>{" · "}
+          <Link href="/admin/media">Libreria media</Link>{" · "}
           <Link href="/admin/guida">Guida</Link>
         </nav>
         <p>Accesso: {email}</p>
