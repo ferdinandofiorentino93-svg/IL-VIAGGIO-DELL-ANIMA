@@ -11,44 +11,57 @@ export async function GET(_request: Request, { params }: Props) {
   if (!isUuid(id)) return new NextResponse("File non trovato", { status: 404 });
 
   const supabase = await createClient();
-  const [{ data: claimsData }, { data: publishedLinks, error: linksError }] = await Promise.all([
-    supabase.auth.getClaims(),
-    supabase.from("article_media").select("article_id").eq("media_id", id).limit(1),
-  ]);
-
-  if (linksError) return new NextResponse("Non è stato possibile verificare l'accesso", { status: 500 });
-
+  const { data: claimsData } = await supabase.auth.getClaims();
   const metadata = claimsData?.claims?.app_metadata as { role?: string } | undefined;
-  const isAdmin = metadata?.role === "admin";
-  const isPublished = Boolean(publishedLinks?.length);
+  const email = typeof claimsData?.claims?.email === "string" ? claimsData.claims.email.toLowerCase() : "";
+  const allowlist = (process.env.ADMIN_EMAILS ?? "")
+    .split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
+  const isAdmin = metadata?.role === "admin" && (!allowlist.length || allowlist.includes(email));
 
-  if (!isAdmin && !isPublished) return new NextResponse("File non trovato", { status: 404 });
-
-  // Nel pannello l'utente amministratore può firmare il file con la propria sessione.
-  // Per i lettori viene usata una chiave server-only, dopo aver verificato il collegamento
-  // a un articolo pubblicato tramite le policy del database.
-  const storageClient = isAdmin ? supabase : createPrivilegedSupabaseClient();
-  if (!storageClient) {
-    return new NextResponse("Il servizio media pubblico non è ancora configurato.", { status: 503 });
-  }
-
-  let filePath: string;
   if (isAdmin) {
     const { data: asset, error: assetError } = await supabase.from("media_assets")
       .select("file_path").eq("id", id).single();
     if (assetError || !asset) return new NextResponse("File non trovato", { status: 404 });
-    filePath = asset.file_path;
-  } else {
-    const privileged = createPrivilegedSupabaseClient();
-    if (!privileged) return new NextResponse("Il servizio media pubblico non è ancora configurato.", { status: 503 });
-    const { data: asset, error: assetError } = await privileged.from("media_assets")
-      .select("file_path").eq("id", id).single();
-    if (assetError || !asset) return new NextResponse("File non trovato", { status: 404 });
-    filePath = asset.file_path;
+
+    const { data: signed, error: signedError } = await supabase.storage
+      .from(BUCKET).createSignedUrl(asset.file_path, 300);
+
+    if (signedError || !signed?.signedUrl) {
+      return new NextResponse("Non è stato possibile aprire il file", { status: 502 });
+    }
+
+    return NextResponse.redirect(signed.signedUrl, {
+      status: 302,
+      headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+    });
   }
 
-  const { data: signed, error: signedError } = await storageClient.storage
-    .from(BUCKET).createSignedUrl(filePath, 300);
+  // Per i visitatori controlla lo stato pubblicato usando il client server privilegiato.
+  // Non basta vedere una relazione: un account con un vecchio claim admin potrebbe leggere
+  // anche righe di bozze tramite RLS, ma non deve poterle rendere pubbliche.
+  const privileged = createPrivilegedSupabaseClient();
+  if (!privileged) {
+    return new NextResponse("Il servizio media pubblico non è ancora configurato.", { status: 503 });
+  }
+
+  const { data: links, error: linksError } = await privileged.from("article_media")
+    .select("article_id").eq("media_id", id);
+
+  if (linksError || !links?.length) return new NextResponse("File non trovato", { status: 404 });
+
+  const articleIds = links.map((link) => link.article_id);
+  const { data: publicArticles, error: articlesError } = await privileged.from("articles")
+    .select("id").in("id", articleIds).eq("status", "published").limit(1);
+
+  if (articlesError || !publicArticles?.length) return new NextResponse("File non trovato", { status: 404 });
+
+  const { data: asset, error: assetError } = await privileged.from("media_assets")
+    .select("file_path").eq("id", id).single();
+
+  if (assetError || !asset) return new NextResponse("File non trovato", { status: 404 });
+
+  const { data: signed, error: signedError } = await privileged.storage
+    .from(BUCKET).createSignedUrl(asset.file_path, 300);
 
   if (signedError || !signed?.signedUrl) {
     return new NextResponse("Non è stato possibile aprire il file", { status: 502 });
