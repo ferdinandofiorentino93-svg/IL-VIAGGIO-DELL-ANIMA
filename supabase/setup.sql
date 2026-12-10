@@ -22,11 +22,16 @@ create table if not exists public.articles (
   category_id uuid references public.categories(id) on delete set null,
   cover_image_path text,
   video_url text,
-  status text not null default 'draft' check (status in ('draft', 'published')),
+  status text not null default 'draft',
   published_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Mantiene lo schema aggiornabile anche se setup.sql è stato eseguito in precedenza.
+alter table public.articles drop constraint if exists articles_status_check;
+alter table public.articles add constraint articles_status_check
+  check (status in ('draft', 'published', 'trash'));
 
 create table if not exists public.media_assets (
   id uuid primary key default gen_random_uuid(),
