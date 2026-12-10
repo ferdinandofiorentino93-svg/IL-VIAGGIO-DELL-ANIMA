@@ -33,7 +33,8 @@ La progettazione grafica è intenzionalmente rimandata. In questa fase si lavora
 - Creazione e modifica articoli.
 - Editor visuale con titoli, grassetto, corsivo, elenchi, citazioni, link e separatori.
 - Salvataggio automatico del testo per articoli già creati.
-- Inserimento di fotografie dalla libreria.
+- Inserimento e riutilizzo di fotografie dalla libreria.
+- Gallerie fotografiche base con selezione di più immagini.
 - Inserimento di video YouTube e Vimeo.
 - Caricamento di immagini e brevi video dal dispositivo.
 - Pubblicazione, ritorno in bozza, anteprima privata e cestino recuperabile.
@@ -55,9 +56,10 @@ I caricamenti sono limitati a 6 MB per file nella prima versione. Per video più
 - [x] Anteprima privata e cestino recuperabile
 - [x] Editor visuale TipTap e salvataggio automatico del testo
 - [x] Libreria media con caricamento e riutilizzo file
+- [x] Gallerie fotografiche base con selezione multipla
 - [x] Inserimento di video incorporati e brevi file video
 - [x] Bucket privato e URL firmati per i media pubblicati
-- [ ] Gallerie con ordinamento e didascalie avanzate
+- [ ] Ordinamento manuale e didascalie avanzate per le gallerie
 - [ ] Copertina articolo e anteprima completa dei metadati
 - [ ] Tutorial multimediali contestuali
 - [ ] Design grafico
