@@ -2,27 +2,19 @@
 
 La pagina amministrativa “Guide e tutorial” contiene istruzioni per le operazioni principali. I tutorial sono scritti in italiano semplice e non richiedono competenze tecniche.
 
-## Tutorial disponibili nel pannello
+## Tutorial disponibili o collegati nel pannello
 - Scrivere il primo articolo.
+- Usare gli strumenti di formattazione.
 - Modificare un articolo esistente.
+- Capire lo stato di salvataggio automatico.
+- Inserire una fotografia dalla libreria.
+- Caricare un file dal telefono o dal computer.
+- Aggiungere un video YouTube o Vimeo.
 - Aprire e controllare un'anteprima privata.
 - Pubblicare una bozza.
 - Riportare un articolo pubblicato allo stato di bozza.
-- Spostare un articolo nel cestino.
-- Recuperare un articolo come bozza.
-- Inserire un collegamento video YouTube o Vimeo.
-- Scegliere una categoria.
+- Spostare un articolo nel cestino e recuperarlo.
 - Risolvere gli errori più comuni.
-
-## Prossimi tutorial
-Quando saranno implementate le funzioni multimediali, aggiungeremo:
-- Caricare una fotografia dal cellulare o dal computer.
-- Scegliere l'immagine di copertina.
-- Inserire più fotografie e creare una galleria.
-- Aggiungere didascalia e testo alternativo.
-- Incorporare un video nell'articolo.
-- Caricare un file video dal dispositivo.
-- Recuperare un testo non salvato dopo un'interruzione di connessione.
 
 ## Regole di scrittura
 Ogni tutorial deve:
@@ -31,3 +23,10 @@ Ogni tutorial deve:
 3. presentare pochi passaggi per volta;
 4. dire che cosa succede dopo il salvataggio;
 5. proporre una soluzione agli errori comuni.
+
+## Formati e limiti dei media
+- Immagini: JPG, PNG e WebP, massimo 6 MB.
+- Video caricati: MP4 e WebM, massimo 6 MB.
+- Video più lunghi: usare un collegamento YouTube o Vimeo.
+
+I file caricati sono conservati in un bucket privato e diventano raggiungibili dai visitatori solo quando sono collegati a un articolo pubblicato.
