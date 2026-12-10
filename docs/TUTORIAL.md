@@ -1,26 +1,33 @@
-# Piano dei tutorial integrati
+# Tutorial integrati
 
-I tutorial saranno in italiano semplice e accessibili dal punto del pannello in cui servono.
+La pagina amministrativa “Guide e tutorial” contiene istruzioni per le operazioni principali. I tutorial sono scritti in italiano semplice e non richiedono competenze tecniche.
 
-## Tutorial da realizzare
+## Tutorial disponibili nel pannello
 - Scrivere il primo articolo.
-- Salvare una bozza e ritrovarla.
-- Modificare un articolo già pubblicato.
-- Scegliere o cambiare categoria.
-- Caricare una fotografia dal cellulare.
+- Modificare un articolo esistente.
+- Aprire e controllare un'anteprima privata.
+- Pubblicare una bozza.
+- Riportare un articolo pubblicato allo stato di bozza.
+- Spostare un articolo nel cestino.
+- Recuperare un articolo come bozza.
+- Inserire un collegamento video YouTube o Vimeo.
+- Scegliere una categoria.
+- Risolvere gli errori più comuni.
+
+## Prossimi tutorial
+Quando saranno implementate le funzioni multimediali, aggiungeremo:
+- Caricare una fotografia dal cellulare o dal computer.
 - Scegliere l'immagine di copertina.
-- Inserire più immagini e creare una galleria.
-- Aggiungere un video YouTube o Vimeo.
-- Caricare un video dal dispositivo.
-- Visualizzare l'anteprima.
-- Pubblicare o togliere temporaneamente un articolo dal blog.
+- Inserire più fotografie e creare una galleria.
 - Aggiungere didascalia e testo alternativo.
+- Incorporare un video nell'articolo.
+- Caricare un file video dal dispositivo.
+- Recuperare un testo non salvato dopo un'interruzione di connessione.
 
-## Struttura di ogni tutorial
-1. Una frase che spiega a cosa serve.
-2. Passaggi numerati, uno per volta.
-3. Un esempio concreto.
-4. Una spiegazione di cosa succede dopo il salvataggio.
-5. Un collegamento a un tutorial correlato, quando utile.
-
-I tutorial devono essere leggibili anche da smartphone e non richiedere competenze tecniche.
+## Regole di scrittura
+Ogni tutorial deve:
+1. spiegare in una frase a cosa serve la funzione;
+2. usare il nome esatto dei pulsanti;
+3. presentare pochi passaggi per volta;
+4. dire che cosa succede dopo il salvataggio;
+5. proporre una soluzione agli errori comuni.
