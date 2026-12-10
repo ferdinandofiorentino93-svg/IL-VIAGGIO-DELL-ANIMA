@@ -32,15 +32,16 @@ export default async function AdminGuidePage() {
       </section>
 
       <section id="fotografie">
-        <h2>3. Inserire una fotografia</h2>
+        <h2>3. Inserire una fotografia o creare una galleria</h2>
         <ol>
           <li>Nell'editor premi “Aggiungi fotografia o video”.</li>
           <li>Scegli una fotografia già presente oppure premi “Carica dal dispositivo”.</li>
           <li>Seleziona un file JPG, PNG o WebP dal telefono o computer.</li>
-          <li>Quando il file compare nella libreria, premi “Inserisci nell'articolo”.</li>
+          <li>Per una sola immagine, premi “Inserisci nell'articolo”.</li>
+          <li>Per una galleria, seleziona la casella accanto a ogni fotografia che vuoi includere e poi premi “Inserisci galleria”.</li>
           <li>Scrivi una breve descrizione della fotografia: aiuta chi non può vederla.</li>
         </ol>
-        <p>Il limite iniziale è 6 MB per fotografia. Puoi riutilizzare la stessa immagine in articoli diversi.</p>
+        <p>Il limite iniziale è 6 MB per fotografia. Puoi riutilizzare le stesse immagini in articoli diversi.</p>
       </section>
 
       <section id="video">
