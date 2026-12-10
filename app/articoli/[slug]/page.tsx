@@ -14,6 +14,8 @@ export default async function ArticlePage({ params }: Props) {
 
   if (error || !article) notFound();
 
+  const paragraphs = String(article.body_markdown ?? "").split("\n");
+
   return (
     <main>
       <p><Link href="/articoli">Tutti gli articoli</Link></p>
@@ -21,7 +23,7 @@ export default async function ArticlePage({ params }: Props) {
         <h1>{article.title}</h1>
         {article.published_at ? <time dateTime={article.published_at}>{new Date(article.published_at).toLocaleDateString("it-IT")}</time> : null}
         {article.excerpt ? <p>{article.excerpt}</p> : null}
-        <div>{article.body_markdown.split("\n").map((line, index) =>
+        <div>{paragraphs.map((line: string, index: number) =>
           line.trim() ? <p key={index}>{line}</p> : null
         )}</div>
         {article.video_url ? <p><a href={article.video_url} target="_blank" rel="noreferrer">Apri il video collegato</a></p> : null}
