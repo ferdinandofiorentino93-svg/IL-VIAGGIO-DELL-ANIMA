@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "./login/actions";
 
@@ -12,12 +11,13 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
   const claims = data?.claims;
   const appMetadata = claims?.app_metadata as { role?: string } | undefined;
   const email = typeof claims?.email === "string" ? claims.email : "";
-
   const allowlist = (process.env.ADMIN_EMAILS ?? "")
     .split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
-  if (appMetadata?.role !== "admin" || (allowlist.length && !allowlist.includes(email.toLowerCase()))) {
-    redirect("/admin/login");
-  }
+  const isAdmin = appMetadata?.role === "admin"
+    && (!allowlist.length || allowlist.includes(email.toLowerCase()));
+
+  // Il layout lascia libero il percorso di login; ogni pagina interna verifica i permessi.
+  if (!isAdmin) return <>{children}</>;
 
   return (
     <div>
