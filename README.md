@@ -35,6 +35,7 @@ Questa repository contiene l'infrastruttura iniziale dell'applicazione. La proge
 - [Guida amministratrice](docs/GUIDA-AMMINISTRATRICE.md)
 - [Tutorial](docs/TUTORIAL.md)
 - [Configurazione](docs/CONFIGURAZIONE.md)
+- [Progettazione funzionale](docs/PROGETTAZIONE-FUNZIONALE.md)
 
 ## Stato del progetto
 - [x] Repository inizializzata
