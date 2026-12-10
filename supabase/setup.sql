@@ -1,5 +1,5 @@
--- Il sentiero dell'anima: schema iniziale
--- Eseguire una sola volta nel SQL Editor del progetto Supabase.
+-- Il sentiero dell'anima: schema iniziale e aggiornamenti idempotenti
+-- Eseguire nel SQL Editor del progetto Supabase.
 -- L'autorizzazione si basa su app_metadata.role = 'admin', mai su user_metadata.
 
 create extension if not exists pgcrypto;
@@ -19,6 +19,7 @@ create table if not exists public.articles (
   slug text not null unique,
   excerpt text,
   body_markdown text not null default '',
+  body_json jsonb,
   category_id uuid references public.categories(id) on delete set null,
   cover_image_path text,
   video_url text,
@@ -28,7 +29,7 @@ create table if not exists public.articles (
   updated_at timestamptz not null default now()
 );
 
--- Mantiene lo schema aggiornabile anche se setup.sql è stato eseguito in precedenza.
+alter table public.articles add column if not exists body_json jsonb;
 alter table public.articles drop constraint if exists articles_status_check;
 alter table public.articles add constraint articles_status_check
   check (status in ('draft', 'published', 'trash'));
@@ -39,11 +40,14 @@ create table if not exists public.media_assets (
   file_name text not null,
   mime_type text not null,
   media_type text not null check (media_type in ('image', 'video')),
+  file_size bigint not null default 0,
   alt_text text,
   caption text,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
+
+alter table public.media_assets add column if not exists file_size bigint not null default 0;
 
 create table if not exists public.article_media (
   article_id uuid not null references public.articles(id) on delete cascade,
@@ -56,6 +60,7 @@ create table if not exists public.article_media (
 create index if not exists articles_publication_idx on public.articles(status, published_at desc);
 create index if not exists articles_category_idx on public.articles(category_id);
 create index if not exists article_media_position_idx on public.article_media(article_id, position);
+create index if not exists media_assets_created_at_idx on public.media_assets(created_at desc);
 
 alter table public.categories enable row level security;
 alter table public.articles enable row level security;
@@ -119,20 +124,29 @@ grant select on public.articles to anon, authenticated;
 grant insert, update, delete on public.articles to authenticated;
 grant insert, update, delete on public.categories to authenticated;
 grant select, insert, update, delete on public.media_assets to authenticated;
-grant select, insert, update, delete on public.article_media to authenticated;
+grant select on public.article_media to anon, authenticated;
+grant insert, update, delete on public.article_media to authenticated;
 
+-- Un bucket privato: nessun file è direttamente scaricabile tramite un URL pubblico.
+-- L'applicazione genera URL firmati dopo aver verificato il ruolo admin o il collegamento
+-- a un articolo pubblicato.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
-  'blog-media', 'blog-media', true, 52428800,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime']
+  'blog-media', 'blog-media', false, 6291456,
+  array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm']
 )
-on conflict (id) do update set public = excluded.public,
+on conflict (id) do update set
+  public = false,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Public can read blog media" on storage.objects;
-create policy "Public can read blog media" on storage.objects
-for select to anon, authenticated using (bucket_id = 'blog-media');
+drop policy if exists "Admins read blog media" on storage.objects;
+create policy "Admins read blog media" on storage.objects
+for select to authenticated using (
+  bucket_id = 'blog-media'
+  and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+);
 
 drop policy if exists "Admins upload blog media" on storage.objects;
 create policy "Admins upload blog media" on storage.objects
