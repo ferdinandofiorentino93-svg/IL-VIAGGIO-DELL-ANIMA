@@ -11,6 +11,7 @@ import type { MediaAsset } from "@/lib/media/types";
 import { safeVideoUrl } from "@/lib/content/article-json";
 import { saveArticleContent } from "@/app/admin/articoli/actions";
 import { VideoEmbed } from "./video-embed";
+import { ImageGallery } from "./image-gallery";
 
 type Props = {
   articleId?: string;
@@ -48,6 +49,7 @@ export function ArticleEditor({ articleId, initialContent, assets }: Props) {
       createImageExtension(),
       Placeholder.configure({ placeholder: "Comincia a scrivere il tuo articolo…" }),
       VideoEmbed,
+      ImageGallery,
     ],
     content: initialContent,
     editorProps: {
@@ -98,6 +100,31 @@ export function ArticleEditor({ articleId, initialContent, assets }: Props) {
       }).run();
     }
 
+    setShowMedia(false);
+  }
+
+  function insertGallery(selected: MediaAsset[]) {
+    if (!editor || !selected.length) return;
+    const imageNodes = selected
+      .filter((asset) => asset.media_type === "image")
+      .map((asset) => ({
+        type: "image",
+        attrs: {
+          src: `/api/media/${asset.id}`,
+          alt: asset.alt_text ?? asset.file_name,
+          title: asset.caption ?? "",
+          mediaId: asset.id,
+        },
+      }));
+
+    if (imageNodes.length === 1) {
+      editor.chain().focus().insertContent(imageNodes[0]).run();
+    } else if (imageNodes.length > 1) {
+      editor.chain().focus().insertContent({
+        type: "imageGallery",
+        content: imageNodes,
+      }).run();
+    }
     setShowMedia(false);
   }
 
@@ -168,7 +195,14 @@ export function ArticleEditor({ articleId, initialContent, assets }: Props) {
       {showMedia ? (
         <div className="media-dialog-backdrop">
           <div className="media-dialog" role="dialog" aria-modal="true" aria-label="Scegli un contenuto multimediale">
-            <MediaLibrary initialAssets={assets} mode="pick" onSelect={insertMedia} onClose={() => setShowMedia(false)} />
+            <MediaLibrary
+              initialAssets={assets}
+              mode="pick"
+              multiple
+              onSelect={insertMedia}
+              onSelectMany={insertGallery}
+              onClose={() => setShowMedia(false)}
+            />
           </div>
         </div>
       ) : null}
