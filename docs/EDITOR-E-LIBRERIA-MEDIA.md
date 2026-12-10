@@ -165,7 +165,7 @@ Il percorso deve essere:
 
 Il caricamento mostra un indicatore di avanzamento e un messaggio chiaro in caso di errore. Non duplicare il file se l'utente preme due volte.
 
-Formati iniziali: JPEG, PNG e WebP. La dimensione massima iniziale proposta è 15 MB per immagine; il limite effettivo deve essere verificato anche lato server e comunicato prima della selezione. Le immagini molto grandi possono essere ottimizzate automaticamente in una fase successiva, conservando l'originale se necessario.
+Formati iniziali: JPEG, PNG e WebP. Nella prima implementazione il limite è 6 MB per file (immagine o video), verificato sia nell'interfaccia sia sul server e nel bucket Supabase. Le immagini molto grandi possono essere ottimizzate automaticamente in una fase successiva, conservando l'originale se necessario.
 
 ### Inserire una fotografia nell'articolo
 Dopo il caricamento l'autrice può scegliere:
@@ -199,7 +199,7 @@ Accettare soltanto domini e formati di URL supportati. Non caricare automaticame
 ### Video dal dispositivo
 La possibilità di caricare un video deve essere esplicita e facoltativa.
 - Formati iniziali da valutare: MP4 (H.264/AAC) e WebM.
-- Limite iniziale proposto: 50 MB.
+- Limite attuale: 6 MB. Per file più grandi è preferibile usare un collegamento YouTube o Vimeo; il caricamento video resumable sarà valutato in una fase successiva.
 - Mostrare dimensione, formati accettati e avanzamento.
 - Rifiutare i file non supportati prima del caricamento, per quanto possibile.
 - Non avviare caricamenti in background senza informare l'utente.
@@ -220,7 +220,7 @@ Prima di implementare la libreria occorre scegliere un flusso sicuro per la pubb
 3. rendere accessibili al pubblico solo gli asset pubblicati;
 4. mantenere protetti gli asset delle bozze.
 
-La soluzione tecnica esatta (bucket di staging privato e bucket pubblico, oppure un servizio di consegna autenticato) dovrà essere verificata rispetto a Supabase e ai costi del progetto prima di essere adottata. Non affidare questa protezione soltanto alla visibilità dell'interfaccia.
+Implementazione scelta: un bucket Supabase privato. La route server /api/media/[id] verifica che il file sia collegato a un articolo pubblicato oppure che la richiesta provenga dall'amministratrice; solo dopo crea un URL firmato con scadenza breve. La chiave secret resta lato server. Non affidare questa protezione soltanto alla visibilità dell'interfaccia.
 
 ## 8. Modello dati consigliato
 
@@ -266,7 +266,7 @@ Separare l'asset dal suo utilizzo permette di riutilizzare una fotografia senza 
 
 ## 9. Scelta tecnica dell'editor
 
-Orientamento proposto: utilizzare un editor visuale basato su TipTap/ProseMirror, memorizzando il contenuto in formato JSON strutturato e non in HTML libero.
+Implementato: editor visuale basato su TipTap/ProseMirror, con contenuto memorizzato in JSON strutturato e non in HTML libero.
 
 Motivi:
 - supporta blocchi e formattazione;
