@@ -18,15 +18,18 @@ type Props = {
   initialAssets: MediaAsset[];
   mode?: "manage" | "pick";
   onSelect?: (asset: MediaAsset) => void;
+  onSelectMany?: (assets: MediaAsset[]) => void;
+  multiple?: boolean;
   onClose?: () => void;
 };
 
-export function MediaLibrary({ initialAssets, mode = "manage", onSelect, onClose }: Props) {
+export function MediaLibrary({ initialAssets, mode = "manage", onSelect, onSelectMany, multiple = false, onClose }: Props) {
   const [assets, setAssets] = useState(initialAssets);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "image" | "video">("all");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const visibleAssets = useMemo(() => assets.filter((asset) => {
@@ -84,6 +87,17 @@ export function MediaLibrary({ initialAssets, mode = "manage", onSelect, onClose
     } finally {
       setBusy(false);
     }
+  }
+
+  function toggleSelected(assetId: string) {
+    setSelectedIds((current) => current.includes(assetId)
+      ? current.filter((id) => id !== assetId)
+      : [...current, assetId]);
+  }
+
+  function insertSelected() {
+    const chosen = assets.filter((asset) => selectedIds.includes(asset.id) && asset.media_type === "image");
+    if (chosen.length) onSelectMany?.(chosen);
   }
 
   async function handleDelete(asset: MediaAsset) {
@@ -147,7 +161,16 @@ export function MediaLibrary({ initialAssets, mode = "manage", onSelect, onClose
               )}
               <p><strong>{asset.file_name}</strong></p>
               <p><small>{asset.media_type === "image" ? "Fotografia" : "Video"} · {(asset.file_size / (1024 * 1024)).toFixed(1)} MB</small></p>
-              {isPicker && onSelect ? (
+              {isPicker && multiple && asset.media_type === "image" ? (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(asset.id)}
+                    onChange={() => toggleSelected(asset.id)}
+                  />
+                  Seleziona per la galleria
+                </label>
+              ) : isPicker && onSelect ? (
                 <button type="button" onClick={() => onSelect(asset)}>Inserisci nell'articolo</button>
               ) : (
                 <button type="button" onClick={() => handleDelete(asset)} disabled={busy}>Rimuovi dalla libreria</button>
@@ -159,6 +182,13 @@ export function MediaLibrary({ initialAssets, mode = "manage", onSelect, onClose
         <p>Non ci sono file che corrispondono alla ricerca. Puoi caricare una fotografia o un video dal dispositivo.</p>
       )}
 
+      {isPicker && multiple && onSelectMany ? (
+        <p>
+          <button type="button" onClick={insertSelected} disabled={!selectedIds.length}>
+            Inserisci galleria ({selectedIds.length} fotografie)
+          </button>
+        </p>
+      ) : null}
       {isPicker && onClose ? <button type="button" onClick={onClose}>Chiudi libreria</button> : null}
     </section>
   );
