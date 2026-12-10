@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { createArticle } from "./actions";
 
 type Props = { searchParams: Promise<{ errore?: string }> };
@@ -10,6 +11,7 @@ const errors: Record<string, string> = {
 };
 
 export default async function NewArticlePage({ searchParams }: Props) {
+  await requireAdmin();
   const supabase = await createClient();
   const { data: categories } = await supabase.from("categories").select("id, name").order("sort_order");
   const { errore } = await searchParams;
