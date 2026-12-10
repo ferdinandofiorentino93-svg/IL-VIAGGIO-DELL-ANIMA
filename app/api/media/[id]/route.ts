@@ -24,20 +24,31 @@ export async function GET(_request: Request, { params }: Props) {
 
   if (!isAdmin && !isPublished) return new NextResponse("File non trovato", { status: 404 });
 
-  // I visitatori ricevono solo un URL temporaneo se il file è collegato a un articolo pubblicato.
-  // La chiave privilegiata è letta esclusivamente lato server e non viene mai inviata al browser.
-  const privileged = createPrivilegedSupabaseClient();
-  if (!privileged) {
-    return new NextResponse("Configurazione media incompleta: manca SUPABASE_SECRET_KEY.", { status: 503 });
+  // Nel pannello l'utente amministratore può firmare il file con la propria sessione.
+  // Per i lettori viene usata una chiave server-only, dopo aver verificato il collegamento
+  // a un articolo pubblicato tramite le policy del database.
+  const storageClient = isAdmin ? supabase : createPrivilegedSupabaseClient();
+  if (!storageClient) {
+    return new NextResponse("Il servizio media pubblico non è ancora configurato.", { status: 503 });
   }
 
-  const { data: asset, error: assetError } = await privileged.from("media_assets")
-    .select("file_path, mime_type").eq("id", id).single();
+  let filePath: string;
+  if (isAdmin) {
+    const { data: asset, error: assetError } = await supabase.from("media_assets")
+      .select("file_path").eq("id", id).single();
+    if (assetError || !asset) return new NextResponse("File non trovato", { status: 404 });
+    filePath = asset.file_path;
+  } else {
+    const privileged = createPrivilegedSupabaseClient();
+    if (!privileged) return new NextResponse("Il servizio media pubblico non è ancora configurato.", { status: 503 });
+    const { data: asset, error: assetError } = await privileged.from("media_assets")
+      .select("file_path").eq("id", id).single();
+    if (assetError || !asset) return new NextResponse("File non trovato", { status: 404 });
+    filePath = asset.file_path;
+  }
 
-  if (assetError || !asset) return new NextResponse("File non trovato", { status: 404 });
-
-  const { data: signed, error: signedError } = await privileged.storage
-    .from(BUCKET).createSignedUrl(asset.file_path, 300);
+  const { data: signed, error: signedError } = await storageClient.storage
+    .from(BUCKET).createSignedUrl(filePath, 300);
 
   if (signedError || !signed?.signedUrl) {
     return new NextResponse("Non è stato possibile aprire il file", { status: 502 });
