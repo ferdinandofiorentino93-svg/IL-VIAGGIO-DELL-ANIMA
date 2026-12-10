@@ -1,0 +1,84 @@
+/* Regole minime di leggibilità e funzionamento; la direzione grafica verrà progettata in seguito. */
+.article-editor {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.article-editor-surface {
+  min-height: 24rem;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  line-height: 1.65;
+  outline-offset: 3px;
+}
+.article-editor-surface p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.article-editor-surface img,
+.media-grid img,
+.media-grid video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.article-editor-surface iframe,
+.article-content iframe,
+.article-video-node iframe {
+  display: block;
+  width: min(100%, 48rem);
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.article-content figure {
+  margin: 1.5rem 0;
+}
+.article-content img,
+.article-content video {
+  max-width: 100%;
+  height: auto;
+}
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.media-grid li {
+  min-width: 0;
+}
+.media-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 55%);
+}
+.media-dialog {
+  width: min(100%, 60rem);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1rem;
+  background: Canvas;
+  color: CanvasText;
+  border: 1px solid currentColor;
+}
+.editor-status {
+  min-height: 1.5rem;
+}
+.article-video-node video {
+  display: block;
+  max-width: 100%;
+}
