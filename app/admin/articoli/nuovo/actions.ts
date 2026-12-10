@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 function makeSlug(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -9,11 +10,8 @@ function makeSlug(value: string) {
 }
 
 export async function createArticle(formData: FormData) {
+  await requireAdmin();
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const metadata = data?.claims?.app_metadata as { role?: string } | undefined;
-  if (metadata?.role !== "admin") redirect("/admin/login");
-
   const title = String(formData.get("title") ?? "").trim();
   const excerpt = String(formData.get("excerpt") ?? "").trim();
   const body = String(formData.get("body_markdown") ?? "").trim();
