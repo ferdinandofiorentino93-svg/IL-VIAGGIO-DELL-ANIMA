@@ -1,9 +1,9 @@
 import type { JSONContent } from "@tiptap/core";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i;
 const ALLOWED_NODES = new Set([
   "doc", "paragraph", "heading", "text", "hardBreak", "horizontalRule",
-  "bulletList", "orderedList", "listItem", "blockquote", "image", "videoEmbed",
+  "bulletList", "orderedList", "listItem", "blockquote", "image", "imageGallery", "videoEmbed",
 ]);
 const ALLOWED_MARKS = new Set(["bold", "italic", "underline", "strike", "link"]);
 
@@ -25,6 +25,13 @@ function cleanNode(value: unknown, depth = 0): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || depth > 16) return null;
   const node = value as Record<string, unknown>;
   if (typeof node.type !== "string" || !ALLOWED_NODES.has(node.type)) return null;
+
+  if (node.type === "imageGallery") {
+    if (!Array.isArray(node.content) || node.content.length < 1 || node.content.length > 30) return null;
+    if (node.content.some((child) =>
+      !child || typeof child !== "object" || (child as Record<string, unknown>).type !== "image"
+    )) return null;
+  }
 
   const result: Record<string, unknown> = { type: node.type };
 
@@ -80,9 +87,9 @@ function cleanNode(value: unknown, depth = 0): Record<string, unknown> | null {
   }
 
   if (Array.isArray(node.content)) {
-    result.content = node.content
-      .map((child) => cleanNode(child, depth + 1))
-      .filter((child): child is Record<string, unknown> => child !== null);
+    const cleaned = node.content.map((child) => cleanNode(child, depth + 1));
+    if (cleaned.some((child) => child === null)) return null;
+    result.content = cleaned;
   }
 
   return result;
