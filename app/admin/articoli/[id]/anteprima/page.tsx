@@ -13,6 +13,8 @@ export default async function ArticlePreviewPage({ params }: Props) {
 
   if (error || !article || article.status === "trash") notFound();
 
+  const paragraphs = String(article.body_markdown ?? "").split("\n");
+
   return (
     <main>
       <p><Link href={`/admin/articoli/${id}`}>Torna alla modifica</Link></p>
@@ -22,7 +24,7 @@ export default async function ArticlePreviewPage({ params }: Props) {
         {article.excerpt ? <p>{article.excerpt}</p> : null}
         <p><small>{article.status === "published" ? "Pubblicato" : "Bozza"}</small></p>
         <div>
-          {article.body_markdown.split("\n").map((paragraph, index) =>
+          {paragraphs.map((paragraph: string, index: number) =>
             paragraph.trim() ? <p key={index}>{paragraph}</p> : null
           )}
         </div>
