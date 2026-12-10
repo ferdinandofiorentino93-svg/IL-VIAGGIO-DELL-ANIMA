@@ -68,6 +68,8 @@ function renderNode(node: JSONContent, key: string): ReactNode {
         </figure>
       );
     }
+    case "imageGallery":
+      return <div key={key} className="article-image-gallery">{children}</div>;
     case "videoEmbed": {
       const url = typeof node.attrs?.url === "string" ? node.attrs.url : "";
       const embedUrl = getVideoEmbedUrl(url);
