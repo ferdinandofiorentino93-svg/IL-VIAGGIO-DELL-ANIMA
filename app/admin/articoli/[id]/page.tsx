@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { updateArticle, publishArticle, unpublishArticle, moveArticleToTrash } from "../actions";
+import { ConfirmTrashButton } from "../ConfirmTrashButton";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -82,7 +83,7 @@ export default async function EditArticlePage({ params, searchParams }: Props) {
       <hr />
       <h2>Gestione articolo</h2>
       <form action={moveArticleToTrash.bind(null, article.id)}>
-        <button type="submit">Sposta nel cestino</button>
+        <ConfirmTrashButton />
       </form>
     </main>
   );
