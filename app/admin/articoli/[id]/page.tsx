@@ -45,7 +45,7 @@ export default async function EditArticlePage({ params, searchParams }: Props) {
       {errore && errors[errore] ? <p role="alert">{errors[errore]}</p> : null}
 
       <p><Link href={`/admin/articoli/${id}/anteprima`}>Apri anteprima privata</Link></p>
-      <p><a href="/admin/guida#modificare-articolo">Come si modifica un articolo?</a></p>
+      <p><Link href="/admin/guida#modificare-articolo">Come si modifica un articolo?</Link></p>
 
       <form action={updateArticle.bind(null, article.id)}>
         <p><label htmlFor="title">Titolo *</label><br />
@@ -59,7 +59,7 @@ export default async function EditArticlePage({ params, searchParams }: Props) {
           </select></p>
         <p><label htmlFor="body_markdown">Testo dell'articolo *</label><br />
           <textarea id="body_markdown" name="body_markdown" defaultValue={article.body_markdown} rows={20} required /></p>
-        <p><a href="/admin/guida#inserire-video">Come inserisco un video?</a></p>
+        <p><Link href="/admin/guida#inserire-video">Come inserisco un video?</Link></p>
         <p><label htmlFor="video_url">Link video YouTube o Vimeo</label><br />
           <input id="video_url" name="video_url" type="url" defaultValue={article.video_url ?? ""} placeholder="https://..." /></p>
         <button type="submit">Salva le modifiche</button>
