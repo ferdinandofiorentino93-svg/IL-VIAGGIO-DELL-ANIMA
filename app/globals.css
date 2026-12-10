@@ -82,3 +82,28 @@
   display: block;
   max-width: 100%;
 }
+
+.article-image-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.article-image-gallery figure {
+  margin: 0;
+}
+.image-gallery-node {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px dashed currentColor;
+}
+.image-gallery-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.5rem;
+}
+.image-gallery-content img {
+  max-width: 100%;
+  height: auto;
+}
