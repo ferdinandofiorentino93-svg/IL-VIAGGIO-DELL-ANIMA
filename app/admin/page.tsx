@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
-export default function AdminDashboardPage() {
+export default async function AdminDashboardPage() {
+  await requireAdmin();
   return (
     <main>
       <h1>Benvenuta nel pannello</h1>
