@@ -31,6 +31,7 @@ export default async function AdminDashboardPage() {
         ))}</ul> : <p>Qui compariranno gli articoli che scriverai.</p>}
       <nav aria-label="Strumenti">
         <p><Link href="/admin/articoli">Gestisci tutti gli articoli</Link></p>
+        <p><Link href="/admin/media">Apri la libreria multimediale</Link></p>
         <p><Link href="/admin/articoli/cestino">Apri il cestino e recupera un articolo</Link></p>
         <p><Link href="/admin/guida">Apri guide e tutorial</Link></p>
       </nav>
